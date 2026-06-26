@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Sistem Pendukung Keputusan pemilihan handphone terbaik untuk mahasiswa menggunakan metode AHP."
+    />
+    <title>SPK AHP Handphone Mahasiswa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">AHP</div>
+          <div>
+            <strong>Decision Lab</strong>
+            <span>SPK Handphone</span>
+          </div>
+        </div>
+
+        <nav class="main-nav" aria-label="Navigasi utama">
+          <button class="nav-item active" data-section="overview">
+            <span class="nav-icon">01</span>
+            <span>Ringkasan</span>
+          </button>
+          <button class="nav-item" data-section="criteria">
+            <span class="nav-icon">02</span>
+            <span>Data Kriteria</span>
+          </button>
+          <button class="nav-item" data-section="matrix">
+            <span class="nav-icon">03</span>
+            <span>Matriks AHP</span>
+          </button>
+          <button class="nav-item" data-section="alternatives">
+            <span class="nav-icon">04</span>
+            <span>Data Alternatif</span>
+          </button>
+          <button class="nav-item" data-section="ranking">
+            <span class="nav-icon">05</span>
+            <span>Hasil Ranking</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-note">
+          <span class="status-dot"></span>
+          <div>
+            <strong>Metode AHP</strong>
+            <span>Analytical Hierarchy Process</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Sistem Pendukung Keputusan</p>
+            <h1 id="page-title">Ringkasan Keputusan</h1>
+          </div>
+          <div class="topbar-actions">
+            <span id="database-status" class="connection-status">
+              <span class="status-dot"></span>
+              MySQL tersambung
+            </span>
+            <button id="refresh-button" class="icon-button" aria-label="Muat ulang data" title="Muat ulang">
+              &#8635;
+            </button>
+          </div>
+        </header>
+
+        <div id="loading-state" class="loading-state">
+          <div class="loader"></div>
+          <p>Memuat data keputusan...</p>
+        </div>
+
+        <div id="error-state" class="error-state hidden">
+          <strong>Data belum dapat dimuat</strong>
+          <p id="error-message"></p>
+          <button id="retry-button" class="button primary">Coba Lagi</button>
+        </div>
+
+        <div id="app-content" class="hidden">
+          <section id="section-overview" class="page-section active">
+            <div id="overview-content"></div>
+          </section>
+
+          <section id="section-criteria" class="page-section">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Langkah 1</p>
+                <h2>Data Kriteria</h2>
+                <p>Tentukan faktor penilaian, sifat cost atau benefit, dan metode normalisasinya.</p>
+              </div>
+              <button id="add-criterion-button" class="button primary">Tambah Kriteria</button>
+            </div>
+            <div class="panel table-panel">
+              <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Kode</th>
+                      <th>Nama Kriteria</th>
+                      <th>Jenis</th>
+                      <th>Normalisasi</th>
+                      <th>Satuan</th>
+                      <th>Bobot</th>
+                      <th class="align-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="criteria-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section id="section-matrix" class="page-section">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Langkah 2</p>
+                <h2>Matriks Perbandingan Berpasangan</h2>
+                <p>Nilai bagian atas matriks memakai skala Saaty. Nilai kebalikannya dihitung otomatis.</p>
+              </div>
+              <button id="save-matrix-button" class="button primary">Simpan &amp; Hitung</button>
+            </div>
+            <div id="matrix-alert"></div>
+            <div class="panel table-panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Matriks Kepentingan Kriteria</h3>
+                  <p>Pilih seberapa penting kriteria pada baris dibanding kriteria pada kolom.</p>
+                </div>
+              </div>
+              <div id="matrix-table" class="table-scroll"></div>
+            </div>
+            <div id="matrix-result"></div>
+          </section>
+
+          <section id="section-alternatives" class="page-section">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Langkah 3</p>
+                <h2>Data Alternatif Handphone</h2>
+                <p>Kelola spesifikasi dan nilai setiap kandidat handphone yang akan dibandingkan.</p>
+              </div>
+              <button id="add-alternative-button" class="button primary">Tambah Alternatif</button>
+            </div>
+            <div class="panel table-panel">
+              <div class="table-scroll">
+                <table>
+                  <thead id="alternatives-table-head"></thead>
+                  <tbody id="alternatives-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section id="section-ranking" class="page-section">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Langkah 4</p>
+                <h2>Hasil Ranking Akhir</h2>
+                <p>Nilai akhir merupakan jumlah kontribusi normalisasi alternatif dikali bobot AHP.</p>
+              </div>
+            </div>
+            <div id="ranking-content"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <div id="modal-backdrop" class="modal-backdrop hidden" aria-hidden="true">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow" id="modal-eyebrow">Form Data</p>
+            <h2 id="modal-title">Tambah Data</h2>
+          </div>
+          <button id="modal-close" class="icon-button" aria-label="Tutup">&times;</button>
+        </div>
+        <form id="modal-form">
+          <div id="modal-fields" class="modal-body"></div>
+          <div class="modal-footer">
+            <button type="button" id="modal-cancel" class="button secondary">Batal</button>
+            <button type="submit" id="modal-submit" class="button primary">Simpan Data</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="confirm-backdrop" class="modal-backdrop hidden" aria-hidden="true">
+      <div class="modal confirm-modal" role="dialog" aria-modal="true">
+        <div class="modal-body">
+          <div class="warning-mark">!</div>
+          <h2 id="confirm-title">Hapus data?</h2>
+          <p id="confirm-message">Data yang dihapus tidak dapat dikembalikan.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="confirm-cancel" class="button secondary">Batal</button>
+          <button type="button" id="confirm-action" class="button danger">Hapus</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+    <script src="/app.js" defer></script>
+  </body>
+</html>
