@@ -9,7 +9,7 @@ const {
   getState,
   replaceComparisons,
   saveAlternative,
-  updateCriterion
+  updateCriterion,
 } = require("./repository");
 
 const app = express();
@@ -44,7 +44,9 @@ function cleanUrl(value, field) {
       throw new Error();
     }
   } catch {
-    const error = new Error(`${field} harus berupa URL HTTP atau HTTPS yang valid.`);
+    const error = new Error(
+      `${field} harus berupa URL HTTP atau HTTPS yang valid.`,
+    );
     error.status = 400;
     throw error;
   }
@@ -61,7 +63,7 @@ function validateCriterion(body = {}) {
     type,
     normalization,
     unit: cleanText(body.unit, "Satuan", 30),
-    description: cleanText(body.description, "Deskripsi", 255)
+    description: cleanText(body.description, "Deskripsi", 255),
   };
 }
 
@@ -72,12 +74,16 @@ async function validateAlternative(body = {}) {
   for (const criterion of state.criteria) {
     const numericValue = Number(body.values?.[criterion.id]);
     if (!Number.isFinite(numericValue) || numericValue <= 0) {
-      const error = new Error(`Nilai ${criterion.name} harus berupa angka lebih dari nol.`);
+      const error = new Error(
+        `Nilai ${criterion.name} harus berupa angka lebih dari nol.`,
+      );
       error.status = 400;
       throw error;
     }
     if (criterion.normalization === "direct" && numericValue > 1) {
-      const error = new Error(`Skor langsung ${criterion.name} harus berada pada rentang 0 sampai 1.`);
+      const error = new Error(
+        `Skor langsung ${criterion.name} harus berada pada rentang 0 sampai 1.`,
+      );
       error.status = 400;
       throw error;
     }
@@ -91,7 +97,7 @@ async function validateAlternative(body = {}) {
     marketplace_url: cleanUrl(body.marketplace_url, "URL marketplace"),
     specification_url: cleanUrl(body.specification_url, "URL spesifikasi"),
     notes: cleanText(body.notes, "Catatan", 255),
-    values
+    values,
   };
 }
 
@@ -113,7 +119,9 @@ function validateComparisons(criteria, rawComparisons = []) {
       !Number.isFinite(value) ||
       value <= 0
     ) {
-      const error = new Error("Matriks perbandingan mengandung nilai yang tidak valid.");
+      const error = new Error(
+        "Matriks perbandingan mengandung nilai yang tidak valid.",
+      );
       error.status = 400;
       throw error;
     }
@@ -145,7 +153,11 @@ async function buildState() {
   const state = await getState();
   return {
     ...state,
-    calculation: calculateAHP(state.criteria, state.comparisons, state.alternatives)
+    calculation: calculateAHP(
+      state.criteria,
+      state.comparisons,
+      state.alternatives,
+    ),
   };
 }
 
@@ -156,7 +168,7 @@ app.get("/api/health", async (request, response, next) => {
       status: "ok",
       database: "connected",
       criteria: state.criteria.length,
-      alternatives: state.alternatives.length
+      alternatives: state.alternatives.length,
     });
   } catch (error) {
     next(error);
@@ -184,10 +196,12 @@ app.put("/api/criteria/:id", async (request, response, next) => {
   try {
     const affectedRows = await updateCriterion(
       Number(request.params.id),
-      validateCriterion(request.body)
+      validateCriterion(request.body),
     );
     if (!affectedRows) {
-      return response.status(404).json({ message: "Kriteria tidak ditemukan." });
+      return response
+        .status(404)
+        .json({ message: "Kriteria tidak ditemukan." });
     }
     response.json({ state: await buildState() });
   } catch (error) {
@@ -199,7 +213,9 @@ app.delete("/api/criteria/:id", async (request, response, next) => {
   try {
     const affectedRows = await deleteCriterion(Number(request.params.id));
     if (!affectedRows) {
-      return response.status(404).json({ message: "Kriteria tidak ditemukan." });
+      return response
+        .status(404)
+        .json({ message: "Kriteria tidak ditemukan." });
     }
     response.json({ state: await buildState() });
   } catch (error) {
@@ -210,9 +226,16 @@ app.delete("/api/criteria/:id", async (request, response, next) => {
 app.post("/api/calculate", async (request, response, next) => {
   try {
     const state = await getState();
-    const comparisons = validateComparisons(state.criteria, request.body?.comparisons);
+    const comparisons = validateComparisons(
+      state.criteria,
+      request.body?.comparisons,
+    );
     response.json({
-      calculation: calculateAHP(state.criteria, comparisons, state.alternatives)
+      calculation: calculateAHP(
+        state.criteria,
+        comparisons,
+        state.alternatives,
+      ),
     });
   } catch (error) {
     next(error);
@@ -222,7 +245,10 @@ app.post("/api/calculate", async (request, response, next) => {
 app.put("/api/comparisons", async (request, response, next) => {
   try {
     const state = await getState();
-    const comparisons = validateComparisons(state.criteria, request.body?.comparisons);
+    const comparisons = validateComparisons(
+      state.criteria,
+      request.body?.comparisons,
+    );
     await replaceComparisons(comparisons);
     response.json({ state: await buildState() });
   } catch (error) {
@@ -232,7 +258,10 @@ app.put("/api/comparisons", async (request, response, next) => {
 
 app.post("/api/alternatives", async (request, response, next) => {
   try {
-    const id = await saveAlternative(null, await validateAlternative(request.body));
+    const id = await saveAlternative(
+      null,
+      await validateAlternative(request.body),
+    );
     response.status(201).json({ id, state: await buildState() });
   } catch (error) {
     next(error);
@@ -241,7 +270,10 @@ app.post("/api/alternatives", async (request, response, next) => {
 
 app.put("/api/alternatives/:id", async (request, response, next) => {
   try {
-    await saveAlternative(Number(request.params.id), await validateAlternative(request.body));
+    await saveAlternative(
+      Number(request.params.id),
+      await validateAlternative(request.body),
+    );
     response.json({ state: await buildState() });
   } catch (error) {
     next(error);
@@ -252,7 +284,9 @@ app.delete("/api/alternatives/:id", async (request, response, next) => {
   try {
     const affectedRows = await deleteAlternative(Number(request.params.id));
     if (!affectedRows) {
-      return response.status(404).json({ message: "Alternatif tidak ditemukan." });
+      return response
+        .status(404)
+        .json({ message: "Alternatif tidak ditemukan." });
     }
     response.json({ state: await buildState() });
   } catch (error) {
@@ -277,6 +311,10 @@ app.use((error, request, response, next) => {
   response.status(status).json({ message });
 });
 
-app.listen(port, () => {
-  console.log(`SPK AHP berjalan di http://localhost:${port}`);
-});
+if (process.env.VERCEL !== "1") {
+  app.listen(port, () => {
+    console.log(`SPK AHP berjalan di http://localhost:${port}`);
+  });
+}
+
+module.exports = app;
